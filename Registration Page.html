@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum University</title>
+    <link rel="website icon" type="png" href="./Images/quantum-logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap" rel="stylesheet">
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+        }
+        body{
+            display: flex;
+            justify-content: flex-end;
+        }
+        img{
+            width: 100%;
+            position: absolute;
+        }
+        form{
+            position: relative;
+            width: 400px;
+            margin: 30px 30px 0px 0px;
+            background-color: #000000b3;
+            font-size: 18px;
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            border: 1px solid #ffffff4d;
+            box-shadow: 5px 5px 20px black;
+            color: #fff;
+
+        }
+        h2{
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            color: #ec268e;
+
+        }
+        .main{
+            margin: 40px;
+            margin-bottom: 20px;
+            margin-top: 20px;
+
+        }
+        
+        .main2 input{
+            width: 300px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            outline: 0;
+            padding: 7px;
+            background-color: #fff;
+            box-shadow: inset 1px 1px 5px #0000004d;
+
+        }
+        select{
+            width: 125px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            outline: 0;
+            padding: 7px;
+            background-color: #fff;
+            box-shadow: inset 1px 1px 5px #0000004d;
+        }
+        input[type="radio"]{
+            margin-top: -15px;
+        }
+        button{
+            width: 200px;
+            padding: 7px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 3px;
+            background-color: #ec268e;
+            cursor: pointer;
+            color: #fff;
+            border: 1px solid #ffffff4d;
+            box-shadow: 1px 1px 5px #0000004d;
+            margin-bottom: 10px;
+            margin-left: 100px;
+            transition: 0.5s;
+        }
+        button:hover{
+            background-color: green;
+        }
+        
+        .gender{
+            display: flex;
+            justify-content: space-between;
+        }
+        @media only screen AND (max-width: 480px) {
+            form{
+                width: 300px;
+            }
+            .main2 input{
+                max-width: 200px;
+            }
+            .gender{
+                display: inline-flex;
+            }
+            button{
+                margin-left: 50px;
+            }
+            h2{
+                font-size: 22px;
+            }
+            select{
+                width: 218px;
+            }
+            img{
+                width: 1300px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <img src="QGChome.jpg" alt="">
+    <form>
+        <h2>REGISTRATION FORM</h2>
+        <hr>
+        <div class="main">
+            <div class="main2">
+                <label>First Name :</label><br>
+                <input type="text" placeholder="Enter Your First Name" required><br><br>
+                <label>Last Name :</label><br>
+                <input type="text" placeholder="Enter Your Lirst Name" required><br><br>
+                <label>Father Name :</label><br>
+                <input type="text" placeholder="Enter Your Father's Name" required><br><br>
+                <label>Email :</label><br>
+                <input type="email" placeholder="Enter Your Email ID" required><br><br>
+                <label>Mobile No :</label><br>
+                <input type="number" placeholder="Enter Your Mobile No." required><br><br>
+                <label>Date of Birth :</label><br>
+                <input type="date"><br><br>
+
+            </div>
+
+
+            <p>Select Your Gender :</p> 
+            <div class="gender">
+                <label>Male</label>
+                <input type="radio"name="gander">
+                <label>Female</label>
+                <input type="radio"name="gander">
+                <label>Others</label>
+                <input type="radio"name="gander"><br><br>
+            </div>
+
+
+            <label>Select Your Country:</label>
+            <select>
+                <option>India</option>
+                <option>USA</option>
+                <option>Russia</option>
+                <option>China</option>
+                <option>Nepal</option>
+                <option>Bhutan</option>
+                <option>Sri Lanka</option>
+                <option>Bangladesh</option>
+            </select>
+        </div>
+
+        <button>Submit</a></button>
+
+    </form>
+
+    
+</body>
+</html>

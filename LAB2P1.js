@@ -1,0 +1,10 @@
+x = 'Hello';
+y = true;
+y1 = false;
+z = 123.5;
+a = null;
+console.log(typeof(a));
+console.log(typeof(x));
+console.log(typeof(y));
+console.log(typeof(y1));
+console.log(typeof(z));

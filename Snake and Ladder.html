@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snake and Ladder</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #1e1e2f;
+            color: #fff;
+            flex-direction: column;
+        }
+        h1 {
+            margin-bottom: 20px;
+            color: #4CAF50;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+        #board {
+            width: 500px;
+            height: 500px;
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            border: 4px solid #333;
+            background-color: #fff;
+            position: relative;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .cell {
+            border: 1px solid rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            position: relative;
+        }
+        .cell:nth-child(even) {
+            background-color: #fce4ec;
+        }
+        .cell:nth-child(odd) {
+            background-color: #e3f2fd;
+        }
+        
+        /* Players container so they don't get clipped by the board */
+        #players-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .player {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            position: absolute;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.6);
+            transform: translate(-50%, -50%);
+            border: 2px solid white;
+        }
+        #player1 {
+            background-color: #ff5252; /* Red */
+        }
+        #player2 {
+            background-color: #448aff; /* Blue */
+        }
+        
+        .panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #2a2a40;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+            min-width: 200px;
+        }
+        #dice {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            background: #4caf50;
+            color: white;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background 0.2s, transform 0.1s;
+        }
+        #dice:hover {
+            background: #45a049;
+        }
+        #dice:active {
+            transform: scale(0.95);
+        }
+        #dice:disabled {
+            background: #777;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #status {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        #dice-result {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ffd700;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Legends for snakes and ladders */
+        .legend {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #aaa;
+            text-align: left;
+            width: 100%;
+            line-height: 1.6;
+        }
+        .snake-text { color: #ff5252; font-weight: bold; }
+        .ladder-text { color: #4caf50; font-weight: bold; }
+        
+        /* drawing lines for snakes and ladders on the board */
+        svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Snake and Ladder</h1>
+    <div class="container">
+        <div id="board">
+            <!-- SVG will be injected here for lines -->
+            <svg id="linesBox"></svg>
+            <div id="players-layer">
+                <div id="player1" class="player"></div>
+                <div id="player2" class="player"></div>
+            </div>
+        </div>
+        <div class="panel">
+            <div id="status">Player 1's Turn</div>
+            <div id="dice-result">🎲</div>
+            <button id="dice">Roll Dice</button>
+            
+            <div class="legend">
+                <p>🔴 Player 1 (Red)</p>
+                <p>🔵 Player 2 (Blue)</p>
+                <br>
+                <p><span class="ladder-text">Green dashed lines</span> = Ladders</p>
+                <p><span class="snake-text">Red solid lines</span> = Snakes</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const board = document.getElementById('board');
+        const linesBox = document.getElementById('linesBox');
+        const boardSize = 10;
+        const totalCells = boardSize * boardSize;
+        const cellElements = {}; // 1-indexed map to cell element
+
+        // Let's create the board logic
+        // Rows go from top to bottom in DOM layout. Top row is 100-91. Bottom row is 1-10.
+        for (let row = boardSize - 1; row >= 0; row--) {
+            // board is drawn left to right
+            const isLeftToRight = (row % 2 === 0);
+            
+            for (let col = 1; col <= boardSize; col++) {
+                let cellNum;
+                if (isLeftToRight) {
+                    cellNum = row * boardSize + col;
+                } else {
+                    cellNum = row * boardSize + (boardSize - col + 1);
+                }
+                
+                const cell = document.createElement('div');
+                cell.classList.add('cell');
+                cell.id = `cell-${cellNum}`;
+                cell.innerText = cellNum;
+                // Append before players layer, so we just use insertBefore
+                board.insertBefore(cell, linesBox);
+                cellElements[cellNum] = cell;
+            }
+        }
+
+        const snakes = {
+            16: 6,
+            47: 26,
+            49: 11,
+            56: 43,
+            99: 19,
+            64: 60,
+            87: 24,
+            93: 73,
+            95: 75,
+            98: 78
+        };
+
+        const ladders = {
+            1: 38,
+            4: 14,
+            9: 31,
+            21: 42,
+            28: 84,
+            36: 44,
+            51: 67,
+            71: 91,
+            80: 100
+        };
+
+        const getCoordinates = (position) => {
+            if (position === 0) {
+                // start position (bottom left, off board)
+                return { x: 25, y: 520 };
+            }
+            const cell = cellElements[position];
+            return {
+                x: cell.offsetLeft + cell.offsetWidth / 2,
+                y: cell.offsetTop + cell.offsetHeight / 2
+            };
+        };
+
+        // Draw SVG lines for snakes and ladders
+        const drawLines = () => {
+            linesBox.innerHTML = '';
+            
+            const drawLine = (start, end, color) => {
+                const p1 = getCoordinates(start);
+                const p2 = getCoordinates(end);
+                
+                const namespace = 'http://www.w3.org/2000/svg';
+                const group = document.createElementNS(namespace, 'g');
+                
+                const line = document.createElementNS(namespace, 'line');
+                line.setAttribute('x1', p1.x);
+                line.setAttribute('y1', p1.y);
+                line.setAttribute('x2', p2.x);
+                line.setAttribute('y2', p2.y);
+                line.setAttribute('stroke', color);
+                line.setAttribute('stroke-width', '4');
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('opacity', '0.7');
+                
+                if (color === '#4caf50') {
+                    line.setAttribute('stroke-dasharray', '8,8'); // dashed for ladders
+                }
+
+                // Add circle endpoints to make it look nicer
+                const c1 = document.createElementNS(namespace, 'circle');
+                c1.setAttribute('cx', p1.x);
+                c1.setAttribute('cy', p1.y);
+                c1.setAttribute('r', '5');
+                c1.setAttribute('fill', color);
+                
+                const c2 = document.createElementNS(namespace, 'circle');
+                c2.setAttribute('cx', p2.x);
+                c2.setAttribute('cy', p2.y);
+                c2.setAttribute('r', '5');
+                c2.setAttribute('fill', color);
+                
+                group.appendChild(line);
+                group.appendChild(c1);
+                group.appendChild(c2);
+                linesBox.appendChild(group);
+            };
+
+            for (let s in snakes) drawLine(s, snakes[s], '#ff5252'); // Red for snakes
+            for (let l in ladders) drawLine(l, ladders[l], '#4caf50'); // Green for ladders
+        };
+        
+        // Ensure DOM handles layout before drawing lines
+        window.onload = () => {
+             drawLines();
+        };
+
+        let player1Pos = 0;
+        let player2Pos = 0;
+        let currentPlayer = 1;
+
+        const updatePlayerPosition = (playerNum, position) => {
+            const playerEl = document.getElementById(`player${playerNum}`);
+            const coords = getCoordinates(position);
+            // small offset so players don't overlap completely on the same cell
+            const offsetX = playerNum === 1 ? -6 : 6;
+            const offsetY = playerNum === 1 ? -6 : 6;
+            playerEl.style.left = `${coords.x + offsetX}px`;
+            playerEl.style.top = `${coords.y + offsetY}px`;
+        };
+
+        // Initialize positions
+        updatePlayerPosition(1, 0);
+        updatePlayerPosition(2, 0);
+
+        const diceBtn = document.getElementById('dice');
+        const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+        diceBtn.addEventListener('click', async () => {
+            diceBtn.disabled = true;
+            
+            // Dice rolling physical animation
+            let diceValue = 1;
+            const diceResultEl = document.getElementById('dice-result');
+            for(let i=0; i<10; i++) {
+                diceValue = Math.floor(Math.random() * 6) + 1;
+                diceResultEl.innerText = diceValue;
+                await sleep(50);
+            }
+            
+            let currentPos = currentPlayer === 1 ? player1Pos : player2Pos;
+            let targetPos = currentPos + diceValue;
+
+            if (targetPos > 100) {
+                targetPos = currentPos; // wait for exact roll
+            } else {
+                // Move step by step
+                for(let step = currentPos + 1; step <= targetPos; step++) {
+                    updatePlayerPosition(currentPlayer, step);
+                    await sleep(250); // wait a bit between each square
+                }
+            }
+
+            let finalPos = targetPos;
+            
+            // Check Snakes or Ladders
+            if (snakes[targetPos]) {
+                await sleep(300);
+                finalPos = snakes[targetPos];
+                updatePlayerPosition(currentPlayer, finalPos);
+                await sleep(400); // Wait for sliding animation
+            } else if (ladders[targetPos]) {
+                await sleep(300);
+                finalPos = ladders[targetPos];
+                updatePlayerPosition(currentPlayer, finalPos);
+                await sleep(400); // Wait for sliding animation
+            }
+
+            // Update main state
+            if (currentPlayer === 1) {
+                player1Pos = finalPos;
+            } else {
+                player2Pos = finalPos;
+            }
+
+            if (finalPos === 100) {
+                setTimeout(() => {
+                    alert(`🎉 Player ${currentPlayer} Wins!`);
+                    player1Pos = 0;
+                    player2Pos = 0;
+                    updatePlayerPosition(1, 0);
+                    updatePlayerPosition(2, 0);
+                    currentPlayer = 1;
+                    updateStatus();
+                    diceResultEl.innerText = "🎲";
+                    diceBtn.disabled = false;
+                }, 100);
+                return;
+            }
+
+            // Switch turn
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            updateStatus();
+            diceBtn.disabled = false;
+        });
+
+        function updateStatus() {
+            const status = document.getElementById('status');
+            if (currentPlayer === 1) {
+                status.innerHTML = "<span style='color:#ff5252'>Player 1's Turn (Red)</span>";
+            } else {
+                status.innerHTML = "<span style='color:#448aff'>Player 2's Turn (Blue)</span>";
+            }
+        }
+        
+        updateStatus();
+
+        // Redraw lines on window resize to keep coords accurate
+        window.addEventListener('resize', drawLines);
+
+    </script>
+</body>
+</html>

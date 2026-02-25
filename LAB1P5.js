@@ -1,4 +1,4 @@
-// First and last digit find of two digit num.
+// First and last digit find of two digit num
 let a = 36;
 let b = a%10;
 a = Math.floor(a / 10);
@@ -7,7 +7,7 @@ console.log(`Last digit of 36 is ${b}`);
 
 
 
-// First and last digit find of two digit num.
+// First and last digit find of three digit num
 let x = 369;
 let y = x%10;
 x = Math.floor(x / 100);
